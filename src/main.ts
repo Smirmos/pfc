@@ -16,8 +16,15 @@ async function bootstrap(): Promise<void> {
   app.setGlobalPrefix('api/v1');
   app.useGlobalFilters(new HttpExceptionFilter());
   app.useGlobalPipes(new AppValidationPipe());
+  const corsOrigins = process.env['CORS_ORIGINS'];
   app.enableCors({
-    origin: ['http://localhost:3000', 'http://localhost:3001'],
+    origin: corsOrigins
+      ? corsOrigins.split(',').map((o) => o.trim())
+      : [
+          'http://localhost:3000',
+          'http://localhost:3001',
+          /\.trycloudflare\.com$/,
+        ],
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,
